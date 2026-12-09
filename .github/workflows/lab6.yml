@@ -30,6 +30,7 @@ jobs:
         run: |
           set -o pipefail
           docker run -d --name lab6-test -p 127.0.0.1:8080:8080 lab6:candidate
+          sleep 2
           python3 test_probe.py 2>&1 | tee test-report.txt
       - name: Deploy same image to temporary staging
         shell: bash
@@ -38,6 +39,7 @@ jobs:
           docker rm -f lab6-test
           docker run -d --name lab6-stage -p 127.0.0.1:8080:8080 lab6:candidate
           docker inspect lab6-stage --format '{{.Image}}' > deployed-image-id.txt
+          sleep 2
           diff image-id.txt deployed-image-id.txt
           python3 test_probe.py > smoke-report.txt 2>&1
           echo 'Temporary staging passed. Runner cleanup removes this service.' >> smoke-report.txt
